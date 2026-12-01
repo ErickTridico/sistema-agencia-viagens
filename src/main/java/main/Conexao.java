@@ -14,11 +14,12 @@ public class Conexao {
 
     public static Connection conectar() {
         try {
+        		Class.forName("com.mysql.cj.jdbc.Driver");
             Connection conexao = DriverManager.getConnection(URL, USUARIO, SENHA);
             System.out.println("Conexao com o MySQL realizada com sucesso!");
             return conexao;
 
-        } catch (SQLException e) {
+        } catch (ClassNotFoundException | SQLException e) {
             System.out.println("Erro ao conectar ao MySQL:");
             e.printStackTrace();
             return null;
