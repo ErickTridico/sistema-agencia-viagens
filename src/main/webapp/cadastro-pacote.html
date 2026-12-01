@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Pacote de Viagem</title>
+</head>
+
+<body>
+
+    <h1>Cadastro de Pacote de Viagem</h1>
+
+    <form action="pacote" method="post">
+
+        <label for="destino">Destino:</label>
+        <input type="text" id="destino" name="destino" required>
+        <br><br>
+
+        <label for="duracaoDias">Duração (dias):</label>
+        <input type="number" id="duracaoDias" name="duracaoDias" min="1" required>
+        <br><br>
+
+        <label for="preco">Preço (R$):</label>
+        <input type="number" id="preco" name="preco" min="0" step="0.01" required>
+        <br><br>
+
+        <label for="idFuncionario">ID do funcionário responsável:</label>
+        <input type="number" id="idFuncionario" name="idFuncionario" min="1" required>
+        <br><br>
+
+        <button type="submit">Cadastrar Pacote</button>
+
+    </form>
+
+</body>
+
+</html>
