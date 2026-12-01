@@ -18,6 +18,16 @@ public class Reserva {
         this.pacote = pacote;
         this.status = "Pendente";
     }
+    
+    public Reserva(int codigo, LocalDate data, Cliente cliente,
+            PacoteViagem pacote, String status) {
+
+        this.codigo = codigo;
+        this.data = data;
+        this.cliente = cliente;
+        this.pacote = pacote;
+        this.status = status;
+    }
 
     public void confirmar() {
         if (!status.equals("Cancelada")) {

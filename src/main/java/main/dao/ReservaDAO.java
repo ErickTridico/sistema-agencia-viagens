@@ -61,7 +61,6 @@ public class ReservaDAO {
             try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
 
                 stmt.setInt(1, codigo);
-
                 return stmt.executeUpdate() > 0;
             }
         }
@@ -81,9 +80,40 @@ public class ReservaDAO {
             try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
 
                 stmt.setInt(1, codigo);
-
                 return stmt.executeUpdate() > 0;
             }
         }
+    }
+
+    public Reserva consultarReserva(int codigo) throws SQLException {
+
+        String sql = "SELECT * FROM reserva WHERE codigo = ?";
+
+        try (Connection conexao = Conexao.conectar()) {
+
+            if (conexao == null) {
+                throw new SQLException("Não foi possível conectar ao banco de dados.");
+            }
+
+            try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
+                stmt.setInt(1, codigo);
+
+                try (ResultSet resultado = stmt.executeQuery()) {
+
+                    if (resultado.next()) {
+                        return new Reserva(
+                            resultado.getInt("codigo"),
+                            resultado.getDate("data").toLocalDate(),
+                            null,
+                            null,
+                            resultado.getString("status")
+                        );
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 }
