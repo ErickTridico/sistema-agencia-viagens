@@ -1,0 +1,53 @@
+
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="main.PacoteViagem" %>
+
+<%
+    PacoteViagem pacote = (PacoteViagem) request.getAttribute("pacote");
+%>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Detalhes do Pacote</title>
+</head>
+
+<body>
+
+    <h1>Detalhes do Pacote</h1>
+
+    <% if (pacote != null) { %>
+
+        <p><strong>Código:</strong> <%= pacote.getId() %></p>
+
+        <p><strong>Destino:</strong> <%= pacote.getDestino() %></p>
+
+        <p><strong>Duração:</strong> <%= pacote.getDuracaoDias() %> dias</p>
+
+        <p><strong>Preço:</strong> R$ <%= String.format("%.2f", pacote.getPreco()) %></p>
+
+        <p><strong>Hospedagem:</strong> <%= pacote.getHospedagem() %></p>
+
+        <p><strong>Voo de ida:</strong> <%= pacote.getVooIda() %></p>
+
+        <p><strong>Voo de volta:</strong> <%= pacote.getVooVolta() %></p>
+
+    <% } else { %>
+
+        <p>Pacote não encontrado.</p>
+
+    <% } %>
+
+    <br>
+
+    <a href="consultar-pacotes.html">Voltar aos pacotes</a>
+
+    <br><br>
+
+    <a href="index.html">Voltar ao início</a>
+
+</body>
+
+</html>

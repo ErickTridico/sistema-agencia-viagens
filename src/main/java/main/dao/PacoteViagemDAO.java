@@ -53,8 +53,7 @@ public class PacoteViagemDAO {
 
         ArrayList<PacoteViagem> pacotes = new ArrayList<>();
 
-        String sql = "SELECT destino, duracao_dias, preco, hospedagem, voo_ida, voo_volta "
-                   + "FROM pacote_viagem ORDER BY id_pacote";
+        String sql = "SELECT * FROM pacote_viagem ORDER BY id_pacote";
 
         try (Connection conexao = Conexao.conectar()) {
 
@@ -68,6 +67,7 @@ public class PacoteViagemDAO {
                 while (resultado.next()) {
 
                     PacoteViagem pacote = new PacoteViagem(
+                        resultado.getInt("id_pacote"),
                         resultado.getString("destino"),
                         resultado.getInt("duracao_dias"),
                         resultado.getDouble("preco"),
@@ -83,5 +83,41 @@ public class PacoteViagemDAO {
         }
 
         return pacotes;
+    }
+
+    public PacoteViagem buscarPacotePorId(int id) throws SQLException {
+
+        String sql = "SELECT * FROM pacote_viagem WHERE id_pacote = ?";
+
+        try (Connection conexao = Conexao.conectar()) {
+
+            if (conexao == null) {
+                throw new SQLException("Não foi possível conectar ao banco de dados.");
+            }
+
+            try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
+                stmt.setInt(1, id);
+
+                try (ResultSet resultado = stmt.executeQuery()) {
+
+                    if (resultado.next()) {
+
+                        return new PacoteViagem(
+                            resultado.getInt("id_pacote"),
+                            resultado.getString("destino"),
+                            resultado.getInt("duracao_dias"),
+                            resultado.getDouble("preco"),
+                            null,
+                            resultado.getString("hospedagem"),
+                            resultado.getString("voo_ida"),
+                            resultado.getString("voo_volta")
+                        );
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 }

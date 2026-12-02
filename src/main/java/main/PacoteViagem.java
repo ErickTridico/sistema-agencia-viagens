@@ -3,6 +3,7 @@ package main;
 
 public class PacoteViagem {
 
+    private int id;
     private String destino;
     private int duracaoDias;
     private double preco;
@@ -13,14 +14,25 @@ public class PacoteViagem {
 
     // Construtor original
     public PacoteViagem(String destino, int duracaoDias, double preco, Funcionario funcionario) {
-        this(destino, duracaoDias, preco, funcionario, "A definir", "A definir", "A definir");
+        this(0, destino, duracaoDias, preco, funcionario,
+             "A definir", "A definir", "A definir");
     }
 
-    // Novo construtor completo
+    // Construtor com informações da viagem
     public PacoteViagem(String destino, int duracaoDias, double preco,
                         Funcionario funcionario, String hospedagem,
                         String vooIda, String vooVolta) {
 
+        this(0, destino, duracaoDias, preco, funcionario,
+             hospedagem, vooIda, vooVolta);
+    }
+
+    // Construtor completo, incluindo ID
+    public PacoteViagem(int id, String destino, int duracaoDias, double preco,
+                        Funcionario funcionario, String hospedagem,
+                        String vooIda, String vooVolta) {
+
+        this.id = id;
         this.destino = destino;
         this.duracaoDias = duracaoDias;
         this.preco = preco;
@@ -35,12 +47,17 @@ public class PacoteViagem {
     }
 
     public void exibirDetalhes() {
+        System.out.println("ID: " + id);
         System.out.println("Destino: " + destino);
         System.out.println("Duracao: " + duracaoDias + " dias");
         System.out.println("Preco: R$ " + preco);
         System.out.println("Hospedagem: " + hospedagem);
         System.out.println("Voo de ida: " + vooIda);
         System.out.println("Voo de volta: " + vooVolta);
+    }
+
+    public int getId() {
+        return id;
     }
 
     public String getDestino() {
