@@ -9,20 +9,18 @@ public class Conexao {
     private static final String URL =
             "jdbc:mysql://localhost:3306/agencia_viagens";
 
-    private static final String USUARIO = "root";
+    private static final String USUARIO = "agencia_app";
+
     private static final String SENHA = "projeto123";
 
-    public static Connection conectar() {
-        try {
-        		Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection conexao = DriverManager.getConnection(URL, USUARIO, SENHA);
-            System.out.println("Conexao com o MySQL realizada com sucesso!");
-            return conexao;
+    public static Connection conectar() throws SQLException {
 
-        } catch (ClassNotFoundException | SQLException e) {
-            System.out.println("Erro ao conectar ao MySQL:");
-            e.printStackTrace();
-            return null;
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("Driver MySQL não encontrado.", e);
         }
+
+        return DriverManager.getConnection(URL, USUARIO, SENHA);
     }
 }

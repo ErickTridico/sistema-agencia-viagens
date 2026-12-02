@@ -15,15 +15,27 @@ import main.dao.ReservaDAO;
 
 @WebServlet("/consultar-reserva")
 public class ConsultaReservaServlet extends HttpServlet {
+
     private static final long serialVersionUID = 1L;
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    protected void doPost(HttpServletRequest request,
+            HttpServletResponse response)
             throws ServletException, IOException {
 
         request.setCharacterEncoding("UTF-8");
 
-        int codigo = Integer.parseInt(request.getParameter("codigo"));
+        int codigo;
+
+        try {
+            codigo = Integer.parseInt(request.getParameter("codigo"));
+        } catch (NumberFormatException e) {
+            response.sendRedirect(
+                request.getContextPath()
+                + "/admin/consultar-reserva.html?erro=codigo-invalido"
+            );
+            return;
+        }
 
         ReservaDAO dao = new ReservaDAO();
 
@@ -32,14 +44,22 @@ public class ConsultaReservaServlet extends HttpServlet {
 
             if (reserva != null) {
                 request.setAttribute("reserva", reserva);
-                request.getRequestDispatcher("resultado-reserva.jsp")
-                       .forward(request, response);
+
+                request.getRequestDispatcher(
+                    "/admin/resultado-reserva.jsp"
+                ).forward(request, response);
+
             } else {
-                response.sendRedirect("consultar-reserva.html?erro=nao-encontrada");
+                response.sendRedirect(
+                    request.getContextPath()
+                    + "/admin/consultar-reserva.html?erro=nao-encontrada"
+                );
             }
 
         } catch (SQLException e) {
-            throw new ServletException("Erro ao consultar reserva.", e);
+            throw new ServletException(
+                "Erro ao consultar reserva.", e
+            );
         }
     }
 }

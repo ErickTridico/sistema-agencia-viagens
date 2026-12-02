@@ -2,13 +2,18 @@
 package main.dao;
 
 import main.Reserva;
+import main.Cliente;
+import main.PacoteViagem;
 import main.Conexao;
 
+import java.time.LocalDate;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Date;
+import java.sql.Timestamp;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -17,26 +22,51 @@ public class ReservaDAO {
     public int cadastrarReserva(Reserva reserva, int idCliente, int idPacote)
             throws SQLException {
 
+        if (reserva == null || reserva.getData() == null
+                || !reserva.getData().isAfter(LocalDate.now())) {
+
+            throw new SQLException(
+                "A data da viagem deve ser posterior à data atual."
+            );
+        }
+
+        if (idCliente <= 0 || idPacote <= 0) {
+            throw new SQLException("Dados inválidos.");
+        }
+
         String sqlVaga = "UPDATE pacote_viagem "
-                       + "SET vagas_disponiveis = vagas_disponiveis - 1 "
-                       + "WHERE id_pacote = ? AND vagas_disponiveis > 0";
+                + "SET vagas_disponiveis = vagas_disponiveis - 1 "
+                + "WHERE id_pacote = ? AND vagas_disponiveis > 0";
 
         String sqlReserva = "INSERT INTO reserva "
-                          + "(data, status, id_cliente, id_pacote) "
-                          + "VALUES (?, ?, ?, ?)";
+                + "(data, status, id_cliente, id_pacote) "
+                + "VALUES (?, ?, ?, ?)";
 
         try (Connection conexao = Conexao.conectar()) {
 
             if (conexao == null) {
-                throw new SQLException("Não foi possível conectar ao banco de dados.");
+                throw new SQLException(
+                    "Não foi possível conectar ao banco de dados."
+                );
             }
 
             conexao.setAutoCommit(false);
 
             try {
+
+                if (!existeCliente(conexao, idCliente)) {
+                    throw new SQLException("Cliente não encontrado.");
+                }
+
+                if (!existePacote(conexao, idPacote)) {
+                    throw new SQLException("Pacote não encontrado.");
+                }
+
                 expirarReservasVencidas(conexao, idPacote);
 
-                try (PreparedStatement stmt = conexao.prepareStatement(sqlVaga)) {
+                try (PreparedStatement stmt =
+                        conexao.prepareStatement(sqlVaga)) {
+
                     stmt.setInt(1, idPacote);
 
                     if (stmt.executeUpdate() == 0) {
@@ -59,6 +89,7 @@ public class ReservaDAO {
                     stmt.executeUpdate();
 
                     try (ResultSet resultado = stmt.getGeneratedKeys()) {
+
                         if (resultado.next()) {
                             codigo = resultado.getInt(1);
                         } else {
@@ -79,29 +110,65 @@ public class ReservaDAO {
         }
     }
 
+    private boolean existeCliente(Connection conexao, int idCliente)
+            throws SQLException {
+
+        String sql = "SELECT 1 FROM cliente WHERE id_usuario = ?";
+
+        try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
+            stmt.setInt(1, idCliente);
+
+            try (ResultSet resultado = stmt.executeQuery()) {
+                return resultado.next();
+            }
+        }
+    }
+
+    private boolean existePacote(Connection conexao, int idPacote)
+            throws SQLException {
+
+        String sql = "SELECT 1 FROM pacote_viagem WHERE id_pacote = ?";
+
+        try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
+            stmt.setInt(1, idPacote);
+
+            try (ResultSet resultado = stmt.executeQuery()) {
+                return resultado.next();
+            }
+        }
+    }
+
     public boolean confirmarReserva(int codigo) throws SQLException {
 
         String sql = "SELECT id_pacote, status, "
-                   + "(data_criacao <= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS vencida "
-                   + "FROM reserva WHERE codigo = ? FOR UPDATE";
+                + "(data_criacao <= DATE_SUB(NOW(), INTERVAL 7 DAY) "
+                + "OR data < CURDATE()) AS vencida "
+                + "FROM reserva WHERE codigo = ? FOR UPDATE";
 
         try (Connection conexao = Conexao.conectar()) {
 
             if (conexao == null) {
-                throw new SQLException("Não foi possível conectar ao banco de dados.");
+                throw new SQLException(
+                    "Não foi possível conectar ao banco de dados."
+                );
             }
 
             conexao.setAutoCommit(false);
 
             try {
+
                 int idPacote;
                 String status;
                 boolean vencida;
 
                 try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
                     stmt.setInt(1, codigo);
 
                     try (ResultSet resultado = stmt.executeQuery()) {
+
                         if (!resultado.next()) {
                             conexao.commit();
                             return false;
@@ -145,26 +212,32 @@ public class ReservaDAO {
     public boolean cancelarReserva(int codigo) throws SQLException {
 
         String sql = "SELECT id_pacote, status, "
-                   + "(data_criacao <= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS vencida "
-                   + "FROM reserva WHERE codigo = ? FOR UPDATE";
+                + "(data_criacao <= DATE_SUB(NOW(), INTERVAL 7 DAY) "
+                + "OR data < CURDATE()) AS vencida "
+                + "FROM reserva WHERE codigo = ? FOR UPDATE";
 
         try (Connection conexao = Conexao.conectar()) {
 
             if (conexao == null) {
-                throw new SQLException("Não foi possível conectar ao banco de dados.");
+                throw new SQLException(
+                    "Não foi possível conectar ao banco de dados."
+                );
             }
 
             conexao.setAutoCommit(false);
 
             try {
+
                 int idPacote;
                 String status;
                 boolean vencida;
 
                 try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
                     stmt.setInt(1, codigo);
 
                     try (ResultSet resultado = stmt.executeQuery()) {
+
                         if (!resultado.next()) {
                             conexao.commit();
                             return false;
@@ -185,6 +258,7 @@ public class ReservaDAO {
 
                 if (!"Pendente".equals(status)
                         && !"Confirmada".equals(status)) {
+
                     conexao.commit();
                     return false;
                 }
@@ -212,25 +286,88 @@ public class ReservaDAO {
 
         expirarReservasVencidas();
 
-        String sql = "SELECT * FROM reserva WHERE codigo = ?";
+        String sql = """
+            SELECT
+                r.codigo,
+                r.data,
+                r.data_criacao,
+                r.status,
+
+                u.nome AS cliente_nome,
+                u.email AS cliente_email,
+                c.telefone AS cliente_telefone,
+                c.cpf AS cliente_cpf,
+
+                p.id_pacote,
+                p.destino,
+                p.duracao_dias,
+                p.preco,
+                p.hospedagem,
+                p.voo_ida,
+                p.voo_volta,
+                p.vagas_totais,
+                p.vagas_disponiveis
+
+            FROM reserva r
+
+            INNER JOIN cliente c
+                ON r.id_cliente = c.id_usuario
+
+            INNER JOIN usuario u
+                ON c.id_usuario = u.id_usuario
+
+            INNER JOIN pacote_viagem p
+                ON r.id_pacote = p.id_pacote
+
+            WHERE r.codigo = ?
+            """;
 
         try (Connection conexao = Conexao.conectar()) {
 
             if (conexao == null) {
-                throw new SQLException("Não foi possível conectar ao banco de dados.");
+                throw new SQLException(
+                    "Não foi possível conectar ao banco de dados."
+                );
             }
 
             try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
                 stmt.setInt(1, codigo);
 
                 try (ResultSet resultado = stmt.executeQuery()) {
+
                     if (resultado.next()) {
+
+                        Cliente cliente = new Cliente(
+                            resultado.getString("cliente_nome"),
+                            resultado.getString("cliente_email"),
+                            resultado.getString("cliente_telefone"),
+                            resultado.getString("cliente_cpf")
+                        );
+
+                        PacoteViagem pacote = new PacoteViagem(
+                            resultado.getInt("id_pacote"),
+                            resultado.getString("destino"),
+                            resultado.getInt("duracao_dias"),
+                            resultado.getDouble("preco"),
+                            null,
+                            resultado.getString("hospedagem"),
+                            resultado.getString("voo_ida"),
+                            resultado.getString("voo_volta"),
+                            resultado.getInt("vagas_totais"),
+                            resultado.getInt("vagas_disponiveis")
+                        );
+
+                        Timestamp timestamp =
+                            resultado.getTimestamp("data_criacao");
+
                         return new Reserva(
                             resultado.getInt("codigo"),
                             resultado.getDate("data").toLocalDate(),
-                            null,
-                            null,
-                            resultado.getString("status")
+                            cliente,
+                            pacote,
+                            resultado.getString("status"),
+                            timestamp.toLocalDateTime()
                         );
                     }
                 }
@@ -245,13 +382,17 @@ public class ReservaDAO {
         try (Connection conexao = Conexao.conectar()) {
 
             if (conexao == null) {
-                throw new SQLException("Não foi possível conectar ao banco de dados.");
+                throw new SQLException(
+                    "Não foi possível conectar ao banco de dados."
+                );
             }
 
             conexao.setAutoCommit(false);
 
             try {
+
                 expirarReservasVencidas(conexao, null);
+
                 conexao.commit();
 
             } catch (SQLException | RuntimeException e) {
@@ -261,12 +402,14 @@ public class ReservaDAO {
         }
     }
 
-    private void expirarReservasVencidas(Connection conexao, Integer idPacote)
+    private void expirarReservasVencidas(
+            Connection conexao, Integer idPacote)
             throws SQLException {
 
         String sql = "SELECT codigo, id_pacote FROM reserva "
-                   + "WHERE status = 'Pendente' "
-                   + "AND data_criacao <= DATE_SUB(NOW(), INTERVAL 7 DAY) ";
+                + "WHERE status = 'Pendente' "
+                + "AND (data_criacao <= DATE_SUB(NOW(), INTERVAL 7 DAY) "
+                + "OR data < CURDATE()) ";
 
         if (idPacote != null) {
             sql += "AND id_pacote = ? ";
@@ -283,6 +426,7 @@ public class ReservaDAO {
             }
 
             try (ResultSet resultado = stmt.executeQuery()) {
+
                 while (resultado.next()) {
 
                     int codigo = resultado.getInt("codigo");
@@ -293,6 +437,7 @@ public class ReservaDAO {
                     );
 
                     if (atualizadas > 0) {
+
                         vagasPorPacote.put(
                             pacote,
                             vagasPorPacote.getOrDefault(pacote, 0) + 1
@@ -302,7 +447,9 @@ public class ReservaDAO {
             }
         }
 
-        for (Map.Entry<Integer, Integer> entrada : vagasPorPacote.entrySet()) {
+        for (Map.Entry<Integer, Integer> entrada
+                : vagasPorPacote.entrySet()) {
+
             liberarVagas(
                 conexao,
                 entrada.getKey(),
@@ -311,15 +458,18 @@ public class ReservaDAO {
         }
     }
 
-    private int atualizarStatus(Connection conexao, int codigo, String status)
+    private int atualizarStatus(
+            Connection conexao, int codigo, String status)
             throws SQLException {
 
         String sql = "UPDATE reserva SET status = ? "
-                   + "WHERE codigo = ? AND status = 'Pendente'";
+                + "WHERE codigo = ? AND status = 'Pendente'";
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
             stmt.setString(1, status);
             stmt.setInt(2, codigo);
+
             return stmt.executeUpdate();
         }
     }
@@ -328,11 +478,13 @@ public class ReservaDAO {
             throws SQLException {
 
         String sql = "UPDATE reserva SET status = 'Cancelada' "
-                   + "WHERE codigo = ? "
-                   + "AND status IN ('Pendente', 'Confirmada')";
+                + "WHERE codigo = ? "
+                + "AND status IN ('Pendente', 'Confirmada')";
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
             stmt.setInt(1, codigo);
+
             return stmt.executeUpdate();
         }
     }
@@ -343,17 +495,20 @@ public class ReservaDAO {
         liberarVagas(conexao, idPacote, 1);
     }
 
-    private void liberarVagas(Connection conexao, int idPacote, int quantidade)
+    private void liberarVagas(
+            Connection conexao, int idPacote, int quantidade)
             throws SQLException {
 
         String sql = "UPDATE pacote_viagem "
-                   + "SET vagas_disponiveis = LEAST("
-                   + "vagas_totais, vagas_disponiveis + ?) "
-                   + "WHERE id_pacote = ?";
+                + "SET vagas_disponiveis = LEAST("
+                + "vagas_totais, vagas_disponiveis + ?) "
+                + "WHERE id_pacote = ?";
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
             stmt.setInt(1, quantidade);
             stmt.setInt(2, idPacote);
+
             stmt.executeUpdate();
         }
     }

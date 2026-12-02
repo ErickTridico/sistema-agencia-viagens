@@ -1,24 +1,21 @@
 package main;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 
 public class TesteConexao {
 
     public static void main(String[] args) {
 
-        Connection conexao = Conexao.conectar();
+        try (Connection conexao = Conexao.conectar()) {
 
-        if (conexao != null) {
-            System.out.println("Banco de dados conectado!");
-
-            try {
-                conexao.close();
-            } catch (Exception e) {
-                e.printStackTrace();
+            if (conexao != null) {
+                System.out.println("Conexão estabelecida com sucesso!");
             }
 
-        } else {
-            System.out.println("Nao foi possivel conectar ao banco.");
+        } catch (SQLException e) {
+            System.out.println("Erro ao conectar ao banco de dados:");
+            e.printStackTrace();
         }
     }
 }

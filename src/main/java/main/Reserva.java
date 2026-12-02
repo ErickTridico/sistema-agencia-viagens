@@ -1,24 +1,28 @@
+
 package main;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class Reserva {
 
     private int codigo;
     private LocalDate data;
     private String status;
-
     private Cliente cliente;
     private PacoteViagem pacote;
+    private LocalDateTime dataCriacao;
 
-    public Reserva(int codigo, LocalDate data, Cliente cliente, PacoteViagem pacote) {
+    public Reserva(int codigo, LocalDate data, Cliente cliente,
+            PacoteViagem pacote) {
+
         this.codigo = codigo;
         this.data = data;
         this.cliente = cliente;
         this.pacote = pacote;
         this.status = "Pendente";
     }
-    
+
     public Reserva(int codigo, LocalDate data, Cliente cliente,
             PacoteViagem pacote, String status) {
 
@@ -27,6 +31,18 @@ public class Reserva {
         this.cliente = cliente;
         this.pacote = pacote;
         this.status = status;
+    }
+
+    public Reserva(int codigo, LocalDate data, Cliente cliente,
+            PacoteViagem pacote, String status,
+            LocalDateTime dataCriacao) {
+
+        this.codigo = codigo;
+        this.data = data;
+        this.cliente = cliente;
+        this.pacote = pacote;
+        this.status = status;
+        this.dataCriacao = dataCriacao;
     }
 
     public void confirmar() {
@@ -59,5 +75,9 @@ public class Reserva {
 
     public PacoteViagem getPacote() {
         return pacote;
+    }
+
+    public LocalDateTime getDataCriacao() {
+        return dataCriacao;
     }
 }

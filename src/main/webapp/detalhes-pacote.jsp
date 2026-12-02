@@ -1,6 +1,7 @@
 
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="main.PacoteViagem" %>
+<%@ page import="main.util.HtmlUtil" %>
 
 <%
     PacoteViagem pacote = (PacoteViagem) request.getAttribute("pacote");
@@ -11,6 +12,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detalhes do Pacote</title>
 </head>
 
@@ -22,17 +24,29 @@
 
         <p><strong>Código:</strong> <%= pacote.getId() %></p>
 
-        <p><strong>Destino:</strong> <%= pacote.getDestino() %></p>
+        <p><strong>Destino:</strong>
+            <%= HtmlUtil.escapar(pacote.getDestino()) %>
+        </p>
 
-        <p><strong>Duração:</strong> <%= pacote.getDuracaoDias() %> dias</p>
+        <p><strong>Duração:</strong>
+            <%= pacote.getDuracaoDias() %> dias
+        </p>
 
-        <p><strong>Preço:</strong> R$ <%= String.format("%.2f", pacote.getPreco()) %></p>
+        <p><strong>Preço:</strong>
+            R$ <%= String.format("%.2f", pacote.getPreco()) %>
+        </p>
 
-        <p><strong>Hospedagem:</strong> <%= pacote.getHospedagem() %></p>
+        <p><strong>Hospedagem:</strong>
+            <%= HtmlUtil.escapar(pacote.getHospedagem()) %>
+        </p>
 
-        <p><strong>Voo de ida:</strong> <%= pacote.getVooIda() %></p>
+        <p><strong>Voo de ida:</strong>
+            <%= HtmlUtil.escapar(pacote.getVooIda()) %>
+        </p>
 
-        <p><strong>Voo de volta:</strong> <%= pacote.getVooVolta() %></p>
+        <p><strong>Voo de volta:</strong>
+            <%= HtmlUtil.escapar(pacote.getVooVolta()) %>
+        </p>
 
         <hr>
 
@@ -49,7 +63,9 @@
         </p>
 
         <% if (pacote.getVagasDisponiveis() == 0) { %>
+
             <p><strong>Este pacote está esgotado!</strong></p>
+
         <% } %>
 
     <% } else { %>
@@ -67,5 +83,4 @@
     <a href="index.html">Voltar ao início</a>
 
 </body>
-
 </html>

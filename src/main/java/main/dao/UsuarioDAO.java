@@ -14,13 +14,18 @@ public class UsuarioDAO {
 
     public int cadastrarCliente(Cliente cliente) throws SQLException {
 
-        String sqlUsuario = "INSERT INTO usuario (nome, email) VALUES (?, ?)";
-        String sqlCliente = "INSERT INTO cliente (id_usuario, telefone, cpf) VALUES (?, ?, ?)";
+        String sqlUsuario =
+            "INSERT INTO usuario (nome, email) VALUES (?, ?)";
+
+        String sqlCliente =
+            "INSERT INTO cliente (id_usuario, telefone, cpf) VALUES (?, ?, ?)";
 
         try (Connection conexao = Conexao.conectar()) {
 
             if (conexao == null) {
-                throw new SQLException("Não foi possível conectar ao banco de dados.");
+                throw new SQLException(
+                    "Não foi possível conectar ao banco de dados."
+                );
             }
 
             conexao.setAutoCommit(false);
@@ -29,29 +34,38 @@ public class UsuarioDAO {
                 int idUsuario;
 
                 try (PreparedStatement stmt = conexao.prepareStatement(
-                        sqlUsuario, PreparedStatement.RETURN_GENERATED_KEYS)) {
+                        sqlUsuario,
+                        PreparedStatement.RETURN_GENERATED_KEYS)) {
 
                     stmt.setString(1, cliente.getNome());
                     stmt.setString(2, cliente.getEmail());
+
                     stmt.executeUpdate();
 
                     try (ResultSet resultado = stmt.getGeneratedKeys()) {
+
                         if (resultado.next()) {
                             idUsuario = resultado.getInt(1);
                         } else {
-                            throw new SQLException("Não foi possível obter o ID do usuário.");
+                            throw new SQLException(
+                                "Não foi possível obter o ID do usuário."
+                            );
                         }
                     }
                 }
 
-                try (PreparedStatement stmt = conexao.prepareStatement(sqlCliente)) {
+                try (PreparedStatement stmt =
+                        conexao.prepareStatement(sqlCliente)) {
+
                     stmt.setInt(1, idUsuario);
                     stmt.setString(2, cliente.getTelefone());
                     stmt.setString(3, cliente.getCpf());
+
                     stmt.executeUpdate();
                 }
 
                 conexao.commit();
+
                 return idUsuario;
 
             } catch (SQLException e) {
@@ -61,15 +75,28 @@ public class UsuarioDAO {
         }
     }
 
-    public int cadastrarFuncionario(Funcionario funcionario) throws SQLException {
+    public int cadastrarFuncionario(Funcionario funcionario)
+            throws SQLException {
 
-        String sqlUsuario = "INSERT INTO usuario (nome, email) VALUES (?, ?)";
-        String sqlFuncionario = "INSERT INTO funcionario (id_usuario, cargo, matricula) VALUES (?, ?, ?)";
+        return cadastrarFuncionario(funcionario, null);
+    }
+
+    public int cadastrarFuncionario(
+            Funcionario funcionario,
+            String senhaHash) throws SQLException {
+
+        String sqlUsuario =
+            "INSERT INTO usuario (nome, email, senha_hash) VALUES (?, ?, ?)";
+
+        String sqlFuncionario =
+            "INSERT INTO funcionario (id_usuario, cargo, matricula) VALUES (?, ?, ?)";
 
         try (Connection conexao = Conexao.conectar()) {
 
             if (conexao == null) {
-                throw new SQLException("Não foi possível conectar ao banco de dados.");
+                throw new SQLException(
+                    "Não foi possível conectar ao banco de dados."
+                );
             }
 
             conexao.setAutoCommit(false);
@@ -78,29 +105,39 @@ public class UsuarioDAO {
                 int idUsuario;
 
                 try (PreparedStatement stmt = conexao.prepareStatement(
-                        sqlUsuario, PreparedStatement.RETURN_GENERATED_KEYS)) {
+                        sqlUsuario,
+                        PreparedStatement.RETURN_GENERATED_KEYS)) {
 
                     stmt.setString(1, funcionario.getNome());
                     stmt.setString(2, funcionario.getEmail());
+                    stmt.setString(3, senhaHash);
+
                     stmt.executeUpdate();
 
                     try (ResultSet resultado = stmt.getGeneratedKeys()) {
+
                         if (resultado.next()) {
                             idUsuario = resultado.getInt(1);
                         } else {
-                            throw new SQLException("Não foi possível obter o ID do usuário.");
+                            throw new SQLException(
+                                "Não foi possível obter o ID do funcionário."
+                            );
                         }
                     }
                 }
 
-                try (PreparedStatement stmt = conexao.prepareStatement(sqlFuncionario)) {
+                try (PreparedStatement stmt =
+                        conexao.prepareStatement(sqlFuncionario)) {
+
                     stmt.setInt(1, idUsuario);
                     stmt.setString(2, funcionario.getCargo());
                     stmt.setInt(3, funcionario.getMatricula());
+
                     stmt.executeUpdate();
                 }
 
                 conexao.commit();
+
                 return idUsuario;
 
             } catch (SQLException e) {

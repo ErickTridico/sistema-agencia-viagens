@@ -4,6 +4,7 @@ package main.servlet;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -16,37 +17,150 @@ import main.dao.ReservaDAO;
 
 @WebServlet("/reserva")
 public class ReservaServlet extends HttpServlet {
+
     private static final long serialVersionUID = 1L;
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    protected void doPost(HttpServletRequest request,
+            HttpServletResponse response)
             throws ServletException, IOException {
 
         request.setCharacterEncoding("UTF-8");
 
         try {
-            LocalDate data = LocalDate.parse(request.getParameter("data"));
-            int idCliente = Integer.parseInt(request.getParameter("idCliente"));
-            int idPacote = Integer.parseInt(request.getParameter("idPacote"));
 
-            Reserva reserva = new Reserva(0, data, null, null);
+            String dataTexto = request.getParameter("data");
+
+            if (dataTexto == null || dataTexto.trim().isEmpty()) {
+                mostrarResultado(
+                    request, response, "erro",
+                    "Data inválida",
+                    "Informe a data da viagem."
+                );
+                return;
+            }
+
+            LocalDate data = LocalDate.parse(dataTexto);
+
+            if (!data.isAfter(LocalDate.now())) {
+                mostrarResultado(
+                    request, response, "erro",
+                    "Data inválida",
+                    "A data da viagem deve ser posterior à data atual."
+                );
+                return;
+            }
+
+            int idCliente = Integer.parseInt(
+                request.getParameter("idCliente")
+            );
+
+            int idPacote = Integer.parseInt(
+                request.getParameter("idPacote")
+            );
+
+            if (idCliente <= 0 || idPacote <= 0) {
+                mostrarResultado(
+                    request, response, "erro",
+                    "Dados inválidos",
+                    "Informe IDs de cliente e pacote maiores que zero."
+                );
+                return;
+            }
+
+            Reserva reserva = new Reserva(
+                0, data, null, null
+            );
+
             ReservaDAO dao = new ReservaDAO();
 
-            dao.cadastrarReserva(reserva, idCliente, idPacote);
+            int codigo = dao.cadastrarReserva(
+                reserva, idCliente, idPacote
+            );
 
-            response.sendRedirect("index.html?reserva=sucesso");
+            mostrarResultado(
+                request, response, "sucesso",
+                "Reserva cadastrada com sucesso!",
+                "A reserva foi registrada com o código: " + codigo
+            );
 
-        } catch (NumberFormatException | java.time.format.DateTimeParseException e) {
+        } catch (NumberFormatException
+                | DateTimeParseException e) {
 
-            response.sendRedirect("cadastro-reserva.html?erro=dados-invalidos");
+            mostrarResultado(
+                request, response, "erro",
+                "Dados inválidos",
+                "Verifique a data e os IDs informados."
+            );
 
         } catch (SQLException e) {
 
-            if ("Não há vagas disponíveis para este pacote.".equals(e.getMessage())) {
-                response.sendRedirect("cadastro-reserva.html?erro=sem-vagas");
+            String mensagem = e.getMessage();
+
+            if ("Não há vagas disponíveis para este pacote."
+                    .equals(mensagem)) {
+
+                mostrarResultado(
+                    request, response, "erro",
+                    "Pacote sem vagas",
+                    "Não há vagas disponíveis para o pacote selecionado."
+                );
+
+            } else if ("Cliente não encontrado.".equals(mensagem)) {
+
+                mostrarResultado(
+                    request, response, "erro",
+                    "Cliente não encontrado",
+                    "Verifique o ID do cliente informado."
+                );
+
+            } else if ("Pacote não encontrado.".equals(mensagem)) {
+
+                mostrarResultado(
+                    request, response, "erro",
+                    "Pacote não encontrado",
+                    "Verifique o ID do pacote informado."
+                );
+
+            } else if ("A data da viagem deve ser posterior à data atual."
+                    .equals(mensagem)) {
+
+                mostrarResultado(
+                    request, response, "erro",
+                    "Data inválida",
+                    mensagem
+                );
+
+            } else if ("Dados inválidos.".equals(mensagem)) {
+
+                mostrarResultado(
+                    request, response, "erro",
+                    "Dados inválidos",
+                    "Informe IDs válidos para cliente e pacote."
+                );
+
             } else {
-                throw new ServletException("Erro ao cadastrar reserva.", e);
+                throw new ServletException(
+                    "Erro ao cadastrar reserva.", e
+                );
             }
         }
+    }
+
+    private void mostrarResultado(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            String tipo,
+            String titulo,
+            String mensagem)
+            throws ServletException, IOException {
+
+        request.setAttribute("tipo", tipo);
+        request.setAttribute("titulo", titulo);
+        request.setAttribute("mensagem", mensagem);
+
+        request.getRequestDispatcher(
+            "/admin/resultado-cadastro-reserva.jsp"
+        ).forward(request, response);
     }
 }
