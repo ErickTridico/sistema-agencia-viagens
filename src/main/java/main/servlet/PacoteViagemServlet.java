@@ -28,7 +28,20 @@ public class PacoteViagemServlet extends HttpServlet {
         double preco = Double.parseDouble(request.getParameter("preco"));
         int idFuncionario = Integer.parseInt(request.getParameter("idFuncionario"));
 
-        PacoteViagem pacote = new PacoteViagem(destino, duracaoDias, preco, null);
+        String hospedagem = request.getParameter("hospedagem");
+        String vooIda = request.getParameter("vooIda");
+        String vooVolta = request.getParameter("vooVolta");
+
+        PacoteViagem pacote = new PacoteViagem(
+            destino,
+            duracaoDias,
+            preco,
+            null,
+            hospedagem,
+            vooIda,
+            vooVolta
+        );
+
         PacoteViagemDAO dao = new PacoteViagemDAO();
 
         try {

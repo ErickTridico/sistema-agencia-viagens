@@ -15,8 +15,8 @@ public class PacoteViagemDAO {
     public int cadastrarPacote(PacoteViagem pacote, int idFuncionario) throws SQLException {
 
         String sql = "INSERT INTO pacote_viagem "
-                   + "(destino, duracao_dias, preco, id_funcionario) "
-                   + "VALUES (?, ?, ?, ?)";
+                   + "(destino, duracao_dias, preco, id_funcionario, hospedagem, voo_ida, voo_volta) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conexao = Conexao.conectar()) {
 
@@ -31,6 +31,9 @@ public class PacoteViagemDAO {
                 stmt.setInt(2, pacote.getDuracaoDias());
                 stmt.setDouble(3, pacote.getPreco());
                 stmt.setInt(4, idFuncionario);
+                stmt.setString(5, pacote.getHospedagem());
+                stmt.setString(6, pacote.getVooIda());
+                stmt.setString(7, pacote.getVooVolta());
 
                 stmt.executeUpdate();
 
@@ -50,7 +53,7 @@ public class PacoteViagemDAO {
 
         ArrayList<PacoteViagem> pacotes = new ArrayList<>();
 
-        String sql = "SELECT destino, duracao_dias, preco "
+        String sql = "SELECT destino, duracao_dias, preco, hospedagem, voo_ida, voo_volta "
                    + "FROM pacote_viagem ORDER BY id_pacote";
 
         try (Connection conexao = Conexao.conectar()) {
@@ -68,7 +71,10 @@ public class PacoteViagemDAO {
                         resultado.getString("destino"),
                         resultado.getInt("duracao_dias"),
                         resultado.getDouble("preco"),
-                        null
+                        null,
+                        resultado.getString("hospedagem"),
+                        resultado.getString("voo_ida"),
+                        resultado.getString("voo_volta")
                     );
 
                     pacotes.add(pacote);
