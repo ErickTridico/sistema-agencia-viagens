@@ -16,32 +16,47 @@
 
         <label for="destino">Destino:</label>
         <input type="text" id="destino" name="destino" required>
+
         <br><br>
 
         <label for="duracaoDias">Duração (dias):</label>
         <input type="number" id="duracaoDias" name="duracaoDias" min="1" required>
+
         <br><br>
 
         <label for="preco">Preço (R$):</label>
         <input type="number" id="preco" name="preco" min="0" step="0.01" required>
+
         <br><br>
 
         <label for="idFuncionario">ID do funcionário responsável:</label>
         <input type="number" id="idFuncionario" name="idFuncionario" min="1" required>
+
         <br><br>
 
         <h2>Informações da Viagem</h2>
 
         <label for="hospedagem">Hospedagem:</label>
         <input type="text" id="hospedagem" name="hospedagem" required>
+
         <br><br>
 
         <label for="vooIda">Voo de ida:</label>
         <input type="text" id="vooIda" name="vooIda" required>
+
         <br><br>
 
         <label for="vooVolta">Voo de volta:</label>
         <input type="text" id="vooVolta" name="vooVolta" required>
+
+        <br><br>
+
+        <h2>Disponibilidade</h2>
+
+        <label for="vagasTotais">Quantidade total de vagas:</label>
+        <input type="number" id="vagasTotais" name="vagasTotais"
+               min="1" value="20" required>
+
         <br><br>
 
         <button type="submit">Cadastrar Pacote</button>

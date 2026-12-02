@@ -15,8 +15,9 @@ public class PacoteViagemDAO {
     public int cadastrarPacote(PacoteViagem pacote, int idFuncionario) throws SQLException {
 
         String sql = "INSERT INTO pacote_viagem "
-                   + "(destino, duracao_dias, preco, id_funcionario, hospedagem, voo_ida, voo_volta) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+                   + "(destino, duracao_dias, preco, id_funcionario, hospedagem, "
+                   + "voo_ida, voo_volta, vagas_totais, vagas_disponiveis) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conexao = Conexao.conectar()) {
 
@@ -34,6 +35,8 @@ public class PacoteViagemDAO {
                 stmt.setString(5, pacote.getHospedagem());
                 stmt.setString(6, pacote.getVooIda());
                 stmt.setString(7, pacote.getVooVolta());
+                stmt.setInt(8, pacote.getVagasTotais());
+                stmt.setInt(9, pacote.getVagasDisponiveis());
 
                 stmt.executeUpdate();
 
@@ -74,7 +77,9 @@ public class PacoteViagemDAO {
                         null,
                         resultado.getString("hospedagem"),
                         resultado.getString("voo_ida"),
-                        resultado.getString("voo_volta")
+                        resultado.getString("voo_volta"),
+                        resultado.getInt("vagas_totais"),
+                        resultado.getInt("vagas_disponiveis")
                     );
 
                     pacotes.add(pacote);
@@ -111,7 +116,9 @@ public class PacoteViagemDAO {
                             null,
                             resultado.getString("hospedagem"),
                             resultado.getString("voo_ida"),
-                            resultado.getString("voo_volta")
+                            resultado.getString("voo_volta"),
+                            resultado.getInt("vagas_totais"),
+                            resultado.getInt("vagas_disponiveis")
                         );
                     }
                 }
@@ -151,7 +158,9 @@ public class PacoteViagemDAO {
                             null,
                             resultado.getString("hospedagem"),
                             resultado.getString("voo_ida"),
-                            resultado.getString("voo_volta")
+                            resultado.getString("voo_volta"),
+                            resultado.getInt("vagas_totais"),
+                            resultado.getInt("vagas_disponiveis")
                         );
 
                         pacotes.add(pacote);

@@ -24,15 +24,11 @@
         Object objetoPacotes = request.getAttribute("pacotes");
 
         if (objetoPacotes instanceof List<?>) {
-
             List<?> lista = (List<?>) objetoPacotes;
 
             if (!lista.isEmpty()) {
-
                 for (Object item : lista) {
-
                     if (item instanceof PacoteViagem) {
-
                         PacoteViagem pacote = (PacoteViagem) item;
     %>
 
@@ -44,6 +40,15 @@
 
         <p><strong>Preço:</strong> R$ <%= String.format("%.2f", pacote.getPreco()) %></p>
 
+        <p>
+            <strong>Vagas disponíveis:</strong>
+            <%= pacote.getVagasDisponiveis() %>
+        </p>
+
+        <% if (pacote.getVagasDisponiveis() == 0) { %>
+            <p><strong>Pacote esgotado!</strong></p>
+        <% } %>
+
         <a href="detalhes-pacote?id=<%= pacote.getId() %>">
             Ver detalhes
         </a>
@@ -51,7 +56,6 @@
     <%
                     }
                 }
-
             } else {
     %>
 
@@ -59,7 +63,6 @@
 
     <%
             }
-
         } else {
     %>
 

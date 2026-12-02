@@ -22,23 +22,44 @@ public class GerenciarReservaServlet extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
 
-        int codigo = Integer.parseInt(request.getParameter("codigo"));
-        String acao = request.getParameter("acao");
+        int codigo;
 
+        try {
+            codigo = Integer.parseInt(request.getParameter("codigo"));
+        } catch (NumberFormatException e) {
+            response.sendRedirect("index.html?reserva=codigo-invalido");
+            return;
+        }
+
+        String acao = request.getParameter("acao");
         ReservaDAO dao = new ReservaDAO();
 
         try {
+            boolean sucesso;
+
             if ("confirmar".equals(acao)) {
-                dao.confirmarReserva(codigo);
+
+                sucesso = dao.confirmarReserva(codigo);
+
+                if (sucesso) {
+                    response.sendRedirect("index.html?reserva=confirmada");
+                } else {
+                    response.sendRedirect("index.html?reserva=nao-confirmada");
+                }
 
             } else if ("cancelar".equals(acao)) {
-                dao.cancelarReserva(codigo);
+
+                sucesso = dao.cancelarReserva(codigo);
+
+                if (sucesso) {
+                    response.sendRedirect("index.html?reserva=cancelada");
+                } else {
+                    response.sendRedirect("index.html?reserva=nao-cancelada");
+                }
 
             } else {
-                throw new ServletException("Ação inválida.");
+                response.sendRedirect("index.html?reserva=acao-invalida");
             }
-
-            response.sendRedirect("index.html?reserva=atualizada");
 
         } catch (SQLException e) {
             throw new ServletException("Erro ao atualizar reserva.", e);

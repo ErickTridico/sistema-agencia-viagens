@@ -32,6 +32,13 @@ public class PacoteViagemServlet extends HttpServlet {
         String vooIda = request.getParameter("vooIda");
         String vooVolta = request.getParameter("vooVolta");
 
+        int vagasTotais = Integer.parseInt(request.getParameter("vagasTotais"));
+
+        if (vagasTotais <= 0) {
+            response.sendRedirect("cadastro-pacote.html?erro=vagas-invalidas");
+            return;
+        }
+
         PacoteViagem pacote = new PacoteViagem(
             destino,
             duracaoDias,
@@ -39,7 +46,8 @@ public class PacoteViagemServlet extends HttpServlet {
             null,
             hospedagem,
             vooIda,
-            vooVolta
+            vooVolta,
+            vagasTotais
         );
 
         PacoteViagemDAO dao = new PacoteViagemDAO();

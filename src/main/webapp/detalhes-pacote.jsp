@@ -34,6 +34,24 @@
 
         <p><strong>Voo de volta:</strong> <%= pacote.getVooVolta() %></p>
 
+        <hr>
+
+        <h2>Disponibilidade</h2>
+
+        <p>
+            <strong>Vagas totais:</strong>
+            <%= pacote.getVagasTotais() %>
+        </p>
+
+        <p>
+            <strong>Vagas disponíveis:</strong>
+            <%= pacote.getVagasDisponiveis() %>
+        </p>
+
+        <% if (pacote.getVagasDisponiveis() == 0) { %>
+            <p><strong>Este pacote está esgotado!</strong></p>
+        <% } %>
+
     <% } else { %>
 
         <p>Pacote não encontrado.</p>
