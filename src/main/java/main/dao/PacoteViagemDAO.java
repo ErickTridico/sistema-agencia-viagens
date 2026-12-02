@@ -120,4 +120,46 @@ public class PacoteViagemDAO {
 
         return null;
     }
+
+    public ArrayList<PacoteViagem> pesquisarPacotesPorDestino(String destino) throws SQLException {
+
+        ArrayList<PacoteViagem> pacotes = new ArrayList<>();
+
+        String sql = "SELECT * FROM pacote_viagem "
+                   + "WHERE LOWER(destino) LIKE LOWER(?) "
+                   + "ORDER BY id_pacote";
+
+        try (Connection conexao = Conexao.conectar()) {
+
+            if (conexao == null) {
+                throw new SQLException("Não foi possível conectar ao banco de dados.");
+            }
+
+            try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
+                stmt.setString(1, "%" + destino.trim() + "%");
+
+                try (ResultSet resultado = stmt.executeQuery()) {
+
+                    while (resultado.next()) {
+
+                        PacoteViagem pacote = new PacoteViagem(
+                            resultado.getInt("id_pacote"),
+                            resultado.getString("destino"),
+                            resultado.getInt("duracao_dias"),
+                            resultado.getDouble("preco"),
+                            null,
+                            resultado.getString("hospedagem"),
+                            resultado.getString("voo_ida"),
+                            resultado.getString("voo_volta")
+                        );
+
+                        pacotes.add(pacote);
+                    }
+                }
+            }
+        }
+
+        return pacotes;
+    }
 }

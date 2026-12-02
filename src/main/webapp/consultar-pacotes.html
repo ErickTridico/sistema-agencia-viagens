@@ -11,10 +11,34 @@
 
     <h1>Consultar Pacotes de Viagem</h1>
 
+    <h2>Visualizar todos os pacotes</h2>
+
     <p>Clique no botão abaixo para visualizar todos os pacotes cadastrados.</p>
 
     <form action="consultar-pacotes" method="get">
-        <button type="submit">Consultar Pacotes</button>
+        <button type="submit">Consultar todos os pacotes</button>
+    </form>
+
+    <hr>
+
+    <h2>Pesquisar por destino</h2>
+
+    <p>Digite o nome ou parte do nome do destino desejado.</p>
+
+    <form action="pesquisar-pacotes" method="get">
+
+        <label for="destino">Destino:</label>
+
+        <input
+            type="text"
+            id="destino"
+            name="destino"
+            placeholder="Ex.: Rio"
+            required
+        >
+
+        <button type="submit">Pesquisar</button>
+
     </form>
 
     <br>
