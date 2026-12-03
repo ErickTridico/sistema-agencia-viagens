@@ -10,77 +10,182 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pacotes de Viagem</title>
+    <title>Pacotes de Viagem | Agência de Viagens</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/css/estilo.css">
 </head>
 
 <body>
 
-    <h1>Pacotes de Viagem Disponíveis</h1>
+    <!-- Menu de navegação -->
+    <nav class="navbar navbar-expand-lg shadow-sm">
+        <div class="container">
 
-    <%
-        Object objetoPacotes = request.getAttribute("pacotes");
+            <a class="navbar-brand fw-bold"
+               href="${pageContext.request.contextPath}/index.html">
+                Agência de Viagens
+            </a>
 
-        if (objetoPacotes instanceof List<?>) {
-            List<?> lista = (List<?>) objetoPacotes;
+            <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#menuNavegacao"
+                aria-controls="menuNavegacao"
+                aria-expanded="false"
+                aria-label="Abrir menu">
 
-            if (lista.isEmpty()) {
-    %>
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-                <p>Nenhum pacote de viagem cadastrado.</p>
+            <div class="collapse navbar-collapse" id="menuNavegacao">
 
-    <%
-            } else {
-                for (Object item : lista) {
-                    if (item instanceof PacoteViagem) {
-                        PacoteViagem pacote = (PacoteViagem) item;
-    %>
+                <ul class="navbar-nav ms-auto align-items-lg-center">
 
-        <hr>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="${pageContext.request.contextPath}/index.html">
+                            Início
+                        </a>
+                    </li>
 
-        <h2><%= HtmlUtil.escapar(pacote.getDestino()) %></h2>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="${pageContext.request.contextPath}/consultar-pacotes.html">
+                            Explorar pacotes
+                        </a>
+                    </li>
 
-        <p>
-            <strong>Duração:</strong>
-            <%= pacote.getDuracaoDias() %> dias
-        </p>
+                    <li class="nav-item ms-lg-3">
+                        <a class="btn btn-primary"
+                           href="${pageContext.request.contextPath}/login.html">
+                            Área administrativa
+                        </a>
+                    </li>
 
-        <p>
-            <strong>Preço:</strong>
-            R$ <%= String.format("%.2f", pacote.getPreco()) %>
-        </p>
+                </ul>
+            </div>
+        </div>
+    </nav>
 
-        <p>
-            <strong>Vagas disponíveis:</strong>
-            <%= pacote.getVagasDisponiveis() %>
-        </p>
+    <main class="container">
 
-        <% if (pacote.getVagasDisponiveis() == 0) { %>
+        <section class="text-center mb-5">
+            <h1 class="section-title">Pacotes de viagem disponíveis</h1>
+        </section>
 
-            <p><strong>Pacote esgotado!</strong></p>
+        <%
+            Object objetoPacotes = request.getAttribute("pacotes");
 
-        <% } %>
+            if (objetoPacotes instanceof List<?>) {
+                List<?> lista = (List<?>) objetoPacotes;
 
-        <a href="detalhes-pacote?id=<%= pacote.getId() %>">
-            Ver detalhes
-        </a>
+                if (lista.isEmpty()) {
+        %>
 
-    <%
+            <div class="alert alert-info text-center">
+                Nenhum pacote de viagem cadastrado.
+            </div>
+
+        <%
+                } else {
+        %>
+
+            <section class="row g-4">
+
+        <%
+                    for (Object item : lista) {
+                        if (item instanceof PacoteViagem) {
+                            PacoteViagem pacote = (PacoteViagem) item;
+        %>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body d-flex flex-column">
+
+                            <h2 class="h4 fw-bold">
+                                <%= HtmlUtil.escapar(pacote.getDestino()) %>
+                            </h2>
+
+                            <p class="mb-1">
+                                <strong>Duração:</strong>
+                                <%= pacote.getDuracaoDias() %> dias
+                            </p>
+
+                            <p class="mb-1">
+                                <strong>Preço:</strong>
+                                R$ <%= String.format("%.2f", pacote.getPreco()) %>
+                            </p>
+
+                            <p class="mb-3">
+                                <strong>Vagas disponíveis:</strong>
+                                <%= pacote.getVagasDisponiveis() %>
+
+                                <% if (pacote.getVagasDisponiveis() == 0) { %>
+                                    <span class="badge bg-danger ms-1">
+                                        Esgotado
+                                    </span>
+                                <% } %>
+                            </p>
+
+                            <a class="btn btn-primary mt-auto"
+                               href="${pageContext.request.contextPath}/detalhes-pacote?id=<%= pacote.getId() %>">
+                                Ver detalhes
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+
+        <%
+                        }
                     }
+        %>
+
+            </section>
+
+        <%
                 }
+
+            } else {
+        %>
+
+            <div class="alert alert-info text-center">
+                Nenhum pacote de viagem cadastrado.
+            </div>
+
+        <%
             }
+        %>
 
-        } else {
-    %>
+        <div class="text-center mt-5">
+            <a href="${pageContext.request.contextPath}/consultar-pacotes.html"
+               class="btn btn-outline-primary">
+                Voltar à consulta
+            </a>
+        </div>
 
-        <p>Nenhum pacote de viagem cadastrado.</p>
+    </main>
 
-    <%
-        }
-    %>
+    <!-- Rodapé -->
+    <footer>
+        <div class="container">
+            <h5 class="fw-bold">Agência de Viagens</h5>
 
-    <br><br>
+            <p class="mb-0">
+                Explore o mundo. Viva novas experiências.
+            </p>
 
-    <a href="index.html">Voltar ao início</a>
+            <p class="mt-3 mb-0">
+                &copy; 2026 Agência de Viagens. Todos os direitos reservados.
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

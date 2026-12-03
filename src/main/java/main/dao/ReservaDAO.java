@@ -14,7 +14,9 @@ import java.sql.SQLException;
 import java.sql.Date;
 import java.sql.Timestamp;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ReservaDAO {
@@ -40,7 +42,7 @@ public class ReservaDAO {
 
         String sqlReserva = "INSERT INTO reserva "
                 + "(data, status, id_cliente, id_pacote) "
-                + "VALUES (?, ?, ?, ?)";
+                + "VALUES (?, 'Pendente', ?, ?)";
 
         try (Connection conexao = Conexao.conectar()) {
 
@@ -82,9 +84,8 @@ public class ReservaDAO {
                         sqlReserva, PreparedStatement.RETURN_GENERATED_KEYS)) {
 
                     stmt.setDate(1, Date.valueOf(reserva.getData()));
-                    stmt.setString(2, reserva.getStatus());
-                    stmt.setInt(3, idCliente);
-                    stmt.setInt(4, idPacote);
+                    stmt.setInt(2, idCliente);
+                    stmt.setInt(3, idPacote);
 
                     stmt.executeUpdate();
 
@@ -144,7 +145,7 @@ public class ReservaDAO {
 
         String sql = "SELECT id_pacote, status, "
                 + "(data_criacao <= DATE_SUB(NOW(), INTERVAL 7 DAY) "
-                + "OR data < CURDATE()) AS vencida "
+                + "OR data <= CURDATE()) AS vencida "
                 + "FROM reserva WHERE codigo = ? FOR UPDATE";
 
         try (Connection conexao = Conexao.conectar()) {
@@ -213,7 +214,7 @@ public class ReservaDAO {
 
         String sql = "SELECT id_pacote, status, "
                 + "(data_criacao <= DATE_SUB(NOW(), INTERVAL 7 DAY) "
-                + "OR data < CURDATE()) AS vencida "
+                + "OR data <= CURDATE()) AS vencida "
                 + "FROM reserva WHERE codigo = ? FOR UPDATE";
 
         try (Connection conexao = Conexao.conectar()) {
@@ -261,6 +262,33 @@ public class ReservaDAO {
 
                     conexao.commit();
                     return false;
+                }
+
+                if (!vencida && "Pendente".equals(status)) {
+                    // Reserva pendente ainda dentro do prazo.
+                }
+
+                if ("Confirmada".equals(status)) {
+
+                    String sqlData = "SELECT data <= CURDATE() "
+                            + "AS viagem_iniciada FROM reserva "
+                            + "WHERE codigo = ?";
+
+                    try (PreparedStatement stmt =
+                            conexao.prepareStatement(sqlData)) {
+
+                        stmt.setInt(1, codigo);
+
+                        try (ResultSet resultado = stmt.executeQuery()) {
+
+                            if (resultado.next()
+                                    && resultado.getBoolean("viagem_iniciada")) {
+
+                                conexao.commit();
+                                return false;
+                            }
+                        }
+                    }
                 }
 
                 int atualizadas = cancelarStatus(conexao, codigo);
@@ -409,7 +437,7 @@ public class ReservaDAO {
         String sql = "SELECT codigo, id_pacote FROM reserva "
                 + "WHERE status = 'Pendente' "
                 + "AND (data_criacao <= DATE_SUB(NOW(), INTERVAL 7 DAY) "
-                + "OR data < CURDATE()) ";
+                + "OR data <= CURDATE()) ";
 
         if (idPacote != null) {
             sql += "AND id_pacote = ? ";
@@ -418,6 +446,8 @@ public class ReservaDAO {
         sql += "ORDER BY codigo FOR UPDATE";
 
         Map<Integer, Integer> vagasPorPacote = new HashMap<>();
+        List<Integer> codigos = new ArrayList<>();
+        List<Integer> pacotes = new ArrayList<>();
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
 
@@ -428,22 +458,27 @@ public class ReservaDAO {
             try (ResultSet resultado = stmt.executeQuery()) {
 
                 while (resultado.next()) {
-
-                    int codigo = resultado.getInt("codigo");
-                    int pacote = resultado.getInt("id_pacote");
-
-                    int atualizadas = atualizarStatus(
-                        conexao, codigo, "Expirada"
-                    );
-
-                    if (atualizadas > 0) {
-
-                        vagasPorPacote.put(
-                            pacote,
-                            vagasPorPacote.getOrDefault(pacote, 0) + 1
-                        );
-                    }
+                    codigos.add(resultado.getInt("codigo"));
+                    pacotes.add(resultado.getInt("id_pacote"));
                 }
+            }
+        }
+
+        for (int i = 0; i < codigos.size(); i++) {
+
+            int codigo = codigos.get(i);
+            int pacote = pacotes.get(i);
+
+            int atualizadas = atualizarStatus(
+                conexao, codigo, "Expirada"
+            );
+
+            if (atualizadas > 0) {
+
+                vagasPorPacote.put(
+                    pacote,
+                    vagasPorPacote.getOrDefault(pacote, 0) + 1
+                );
             }
         }
 

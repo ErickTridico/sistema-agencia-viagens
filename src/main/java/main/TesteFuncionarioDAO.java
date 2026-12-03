@@ -2,7 +2,11 @@
 package main;
 
 import main.dao.UsuarioDAO;
+import main.util.SenhaUtil;
+
 import java.sql.SQLException;
+import java.security.GeneralSecurityException;
+import java.util.Arrays;
 
 public class TesteFuncionarioDAO {
 
@@ -17,15 +21,27 @@ public class TesteFuncionarioDAO {
 
         UsuarioDAO usuarioDAO = new UsuarioDAO();
 
+        char[] senha = "Teste@123".toCharArray();
+
         try {
-            int id = usuarioDAO.cadastrarFuncionario(funcionario);
+
+            String senhaHash = SenhaUtil.gerarHash(senha);
+
+            int id = usuarioDAO.cadastrarFuncionario(
+                funcionario,
+                senhaHash
+            );
 
             System.out.println("Funcionario cadastrado com sucesso!");
             System.out.println("ID gerado pelo MySQL: " + id);
 
-        } catch (SQLException e) {
+        } catch (SQLException | GeneralSecurityException e) {
+
             System.out.println("Erro ao cadastrar funcionario:");
             e.printStackTrace();
+
+        } finally {
+            Arrays.fill(senha, '\0');
         }
     }
 }

@@ -55,9 +55,11 @@ public class ClienteServlet extends HttpServlet {
 
             erro = "Informe um endereço de e-mail válido.";
 
-        } else if (!cpfValido(cpfNumeros)) {
+        } else if (!cpfNumeros.matches("\\d{11}")) {
 
-            erro = "O CPF informado é inválido.";
+            // Projeto acadêmico: aceita qualquer CPF com 11 números,
+            // sem conferir os dígitos verificadores.
+            erro = "O CPF deve conter 11 números.";
 
         } else if (!telefoneNumeros.matches("\\d{10,11}")) {
 
@@ -70,12 +72,16 @@ public class ClienteServlet extends HttpServlet {
             return;
         }
 
+        // Salva só os números do CPF (cabe em CHAR(11) no banco)
         Cliente cliente = new Cliente(
-                nome, email, telefone, cpf);
+                nome, email, telefone, cpfNumeros);
 
         try {
             UsuarioDAO dao = new UsuarioDAO();
-            dao.cadastrarCliente(cliente);
+            int idCliente = dao.cadastrarCliente(cliente);
+
+            // Usado na tela de resultado e ao cadastrar reservas
+            request.setAttribute("idCliente", idCliente);
 
             exibirResultado(request, response, true,
                     "O cliente foi cadastrado com sucesso!");
@@ -85,50 +91,16 @@ public class ClienteServlet extends HttpServlet {
             getServletContext().log(
                     "Erro ao cadastrar cliente.", e);
 
-            exibirResultado(request, response, false,
-                    "Não foi possível cadastrar o cliente. Verifique se o e-mail ou CPF já estão cadastrados.");
+            // 1062 = valor duplicado em coluna UNIQUE (e-mail ou CPF)
+            if (e.getErrorCode() == 1062) {
+                exibirResultado(request, response, false,
+                        "Já existe um cliente cadastrado com esse e-mail ou CPF.");
+            } else {
+                exibirResultado(request, response, false,
+                        "Não foi possível cadastrar o cliente. Erro do banco: "
+                        + e.getMessage());
+            }
         }
-    }
-
-    private boolean cpfValido(String cpf) {
-
-        if (cpf == null || !cpf.matches("\\d{11}")) {
-            return false;
-        }
-
-        if (cpf.matches("(\\d)\\1{10}")) {
-            return false;
-        }
-
-        int soma = 0;
-
-        for (int i = 0; i < 9; i++) {
-            soma += (cpf.charAt(i) - '0') * (10 - i);
-        }
-
-        int primeiroDigito = 11 - (soma % 11);
-
-        if (primeiroDigito >= 10) {
-            primeiroDigito = 0;
-        }
-
-        if (primeiroDigito != cpf.charAt(9) - '0') {
-            return false;
-        }
-
-        soma = 0;
-
-        for (int i = 0; i < 10; i++) {
-            soma += (cpf.charAt(i) - '0') * (11 - i);
-        }
-
-        int segundoDigito = 11 - (soma % 11);
-
-        if (segundoDigito >= 10) {
-            segundoDigito = 0;
-        }
-
-        return segundoDigito == cpf.charAt(10) - '0';
     }
 
     private void exibirResultado(HttpServletRequest request,

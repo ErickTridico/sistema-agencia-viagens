@@ -36,10 +36,12 @@ public class ReservaExpiracaoListener implements ServletContextListener {
                     "Verificação de reservas expiradas realizada."
                 );
 
-            } catch (SQLException e) {
+            } catch (SQLException | RuntimeException e) {
+
                 System.err.println(
                     "Erro ao verificar reservas expiradas:"
                 );
+
                 e.printStackTrace();
             }
 

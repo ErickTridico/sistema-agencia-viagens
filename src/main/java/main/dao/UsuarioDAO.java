@@ -14,6 +14,10 @@ public class UsuarioDAO {
 
     public int cadastrarCliente(Cliente cliente) throws SQLException {
 
+        if (cliente == null) {
+            throw new SQLException("Dados do cliente inválidos.");
+        }
+
         String sqlUsuario =
             "INSERT INTO usuario (nome, email) VALUES (?, ?)";
 
@@ -68,22 +72,26 @@ public class UsuarioDAO {
 
                 return idUsuario;
 
-            } catch (SQLException e) {
+            } catch (SQLException | RuntimeException e) {
                 conexao.rollback();
                 throw e;
             }
         }
     }
 
-    public int cadastrarFuncionario(Funcionario funcionario)
-            throws SQLException {
-
-        return cadastrarFuncionario(funcionario, null);
-    }
-
     public int cadastrarFuncionario(
             Funcionario funcionario,
             String senhaHash) throws SQLException {
+
+        if (funcionario == null) {
+            throw new SQLException("Dados do funcionário inválidos.");
+        }
+
+        if (senhaHash == null || senhaHash.isBlank()) {
+            throw new SQLException(
+                "O hash da senha é obrigatório para cadastrar um funcionário."
+            );
+        }
 
         String sqlUsuario =
             "INSERT INTO usuario (nome, email, senha_hash) VALUES (?, ?, ?)";
@@ -140,7 +148,7 @@ public class UsuarioDAO {
 
                 return idUsuario;
 
-            } catch (SQLException e) {
+            } catch (SQLException | RuntimeException e) {
                 conexao.rollback();
                 throw e;
             }

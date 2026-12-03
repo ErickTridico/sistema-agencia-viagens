@@ -75,7 +75,7 @@
                                 Gerenciar outra reserva
                             </a>
 
-                            <a href="${pageContext.request.contextPath}/admin/index.html"
+                            <a href="${pageContext.request.contextPath}/admin/index.jsp"
                                class="btn btn-outline-secondary">
                                 Voltar ao painel
                             </a>

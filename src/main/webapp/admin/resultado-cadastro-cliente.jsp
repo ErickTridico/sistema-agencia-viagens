@@ -53,6 +53,19 @@
                 ) %>
             </p>
 
+            <% Object idCliente = request.getAttribute("idCliente"); %>
+
+            <% if (sucesso && idCliente != null) { %>
+
+                <p>
+                    ID do cliente:
+                    <strong>
+                        <%= HtmlUtil.escapar(idCliente.toString()) %>
+                    </strong>
+                </p>
+
+            <% } %>
+
             <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
 
                 <a href="${pageContext.request.contextPath}/admin/cadastro-cliente.html"
