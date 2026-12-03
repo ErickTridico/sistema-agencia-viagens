@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Consultar minha reserva | Agência de Viagens</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+
+            <a class="navbar-brand" href="index.html">
+                Agência de Viagens
+            </a>
+
+            <a href="index.html" class="btn btn-outline-light">
+                Voltar ao início
+            </a>
+
+        </div>
+    </nav>
+
+    <main class="container py-5">
+
+        <div class="row justify-content-center">
+
+            <div class="col-md-6 col-lg-5">
+
+                <div class="card shadow">
+
+                    <div class="card-body p-4">
+
+                        <h2 class="text-center mb-3">
+                            Consultar minha reserva
+                        </h2>
+
+                        <p class="text-center text-muted mb-4">
+                            Informe o CPF utilizado na reserva
+                            e o código recebido após a solicitação.
+                        </p>
+
+                        <form action="consultar-minha-reserva"
+                              method="POST">
+
+                            <div class="mb-3">
+
+                                <label for="cpf" class="form-label">
+                                    CPF
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="cpf"
+                                    name="cpf"
+                                    placeholder="000.000.000-00"
+                                    maxlength="14"
+                                    required>
+
+                            </div>
+
+                            <div class="mb-4">
+
+                                <label for="codigo" class="form-label">
+                                    Código da reserva
+                                </label>
+
+                                <input
+                                    type="number"
+                                    class="form-control"
+                                    id="codigo"
+                                    name="codigo"
+                                    placeholder="Ex.: 123"
+                                    min="1"
+                                    required>
+
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-primary w-100">
+
+                                Consultar reserva
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="text-center py-4">
+
+        <h6>Agência de Viagens</h6>
+
+        <p class="mb-1">
+            Explore o mundo. Viva novas experiências.
+        </p>
+
+        <small>
+            © 2026 Agência de Viagens. Todos os direitos reservados.
+        </small>
+
+    </footer>
+
+</body>
+</html>

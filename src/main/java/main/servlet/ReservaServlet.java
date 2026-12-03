@@ -59,6 +59,10 @@ public class ReservaServlet extends HttpServlet {
                 request.getParameter("idPacote")
             );
 
+            int quantidade = Integer.parseInt(
+                request.getParameter("quantidade")
+            );
+
             if (idCliente <= 0 || idPacote <= 0) {
                 mostrarResultado(
                     request, response, "erro",
@@ -68,8 +72,18 @@ public class ReservaServlet extends HttpServlet {
                 return;
             }
 
+            if (quantidade <= 0) {
+                mostrarResultado(
+                    request, response, "erro",
+                    "Quantidade inválida",
+                    "A quantidade de passageiros deve ser maior que zero."
+                );
+                return;
+            }
+
             Reserva reserva = new Reserva(
-                0, data, null, null
+                0, data, null, null,
+                "Pendente", null, quantidade
             );
 
             ReservaDAO dao = new ReservaDAO();
@@ -90,20 +104,20 @@ public class ReservaServlet extends HttpServlet {
             mostrarResultado(
                 request, response, "erro",
                 "Dados inválidos",
-                "Verifique a data e os IDs informados."
+                "Verifique a data, os IDs e a quantidade de passageiros informados."
             );
 
         } catch (SQLException e) {
 
             String mensagem = e.getMessage();
 
-            if ("Não há vagas disponíveis para este pacote."
+            if ("Não há vagas suficientes para esta reserva."
                     .equals(mensagem)) {
 
                 mostrarResultado(
                     request, response, "erro",
-                    "Pacote sem vagas",
-                    "Não há vagas disponíveis para o pacote selecionado."
+                    "Pacote sem vagas suficientes",
+                    "Não há vagas suficientes para realizar esta reserva."
                 );
 
             } else if ("Cliente não encontrado.".equals(mensagem)) {
@@ -136,7 +150,7 @@ public class ReservaServlet extends HttpServlet {
                 mostrarResultado(
                     request, response, "erro",
                     "Dados inválidos",
-                    "Informe IDs válidos para cliente e pacote."
+                    "Informe IDs e quantidade válidos para a reserva."
                 );
 
             } else {

@@ -79,6 +79,45 @@ public class UsuarioDAO {
         }
     }
 
+    public int buscarIdClientePorCpf(String cpf) throws SQLException {
+
+        if (cpf == null) {
+            throw new SQLException("CPF não informado.");
+        }
+
+        String cpfNumeros = cpf.replaceAll("\\D", "");
+
+        if (!cpfNumeros.matches("\\d{11}")) {
+            throw new SQLException("CPF inválido.");
+        }
+
+        String sql =
+            "SELECT id_usuario FROM cliente WHERE cpf = ?";
+
+        try (Connection conexao = Conexao.conectar()) {
+
+            if (conexao == null) {
+                throw new SQLException(
+                    "Não foi possível conectar ao banco de dados."
+                );
+            }
+
+            try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
+                stmt.setString(1, cpfNumeros);
+
+                try (ResultSet resultado = stmt.executeQuery()) {
+
+                    if (resultado.next()) {
+                        return resultado.getInt("id_usuario");
+                    }
+                }
+            }
+        }
+
+        return 0;
+    }
+
     public int cadastrarFuncionario(
             Funcionario funcionario,
             String senhaHash) throws SQLException {

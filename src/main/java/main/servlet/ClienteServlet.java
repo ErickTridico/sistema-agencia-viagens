@@ -45,20 +45,18 @@ public class ClienteServlet extends HttpServlet {
 
             erro = "Preencha todos os campos.";
 
-        } else if (nome.length() > 150) {
+        } else if (nome.length() > 100) {
 
-            erro = "O nome informado é muito longo.";
+            erro = "O nome deve possuir no máximo 100 caracteres.";
 
-        } else if (!email.matches(
-                "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
-                || email.length() > 150) {
+        } else if (email.length() > 100
+                || !email.matches(
+                "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
 
-            erro = "Informe um endereço de e-mail válido.";
+            erro = "Informe um endereço de e-mail válido com até 100 caracteres.";
 
         } else if (!cpfNumeros.matches("\\d{11}")) {
 
-            // Projeto acadêmico: aceita qualquer CPF com 11 números,
-            // sem conferir os dígitos verificadores.
             erro = "O CPF deve conter 11 números.";
 
         } else if (!telefoneNumeros.matches("\\d{10,11}")) {
@@ -72,7 +70,6 @@ public class ClienteServlet extends HttpServlet {
             return;
         }
 
-        // Salva só os números do CPF (cabe em CHAR(11) no banco)
         Cliente cliente = new Cliente(
                 nome, email, telefone, cpfNumeros);
 
@@ -80,7 +77,6 @@ public class ClienteServlet extends HttpServlet {
             UsuarioDAO dao = new UsuarioDAO();
             int idCliente = dao.cadastrarCliente(cliente);
 
-            // Usado na tela de resultado e ao cadastrar reservas
             request.setAttribute("idCliente", idCliente);
 
             exibirResultado(request, response, true,
@@ -91,7 +87,6 @@ public class ClienteServlet extends HttpServlet {
             getServletContext().log(
                     "Erro ao cadastrar cliente.", e);
 
-            // 1062 = valor duplicado em coluna UNIQUE (e-mail ou CPF)
             if (e.getErrorCode() == 1062) {
                 exibirResultado(request, response, false,
                         "Já existe um cliente cadastrado com esse e-mail ou CPF.");

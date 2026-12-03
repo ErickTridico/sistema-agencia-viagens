@@ -12,30 +12,30 @@ public class Reserva {
     private Cliente cliente;
     private PacoteViagem pacote;
     private LocalDateTime dataCriacao;
+    private int quantidade;
 
     public Reserva(int codigo, LocalDate data, Cliente cliente,
             PacoteViagem pacote) {
 
-        this.codigo = codigo;
-        this.data = data;
-        this.cliente = cliente;
-        this.pacote = pacote;
-        this.status = "Pendente";
+        this(codigo, data, cliente, pacote, "Pendente", null, 1);
     }
 
     public Reserva(int codigo, LocalDate data, Cliente cliente,
             PacoteViagem pacote, String status) {
 
-        this.codigo = codigo;
-        this.data = data;
-        this.cliente = cliente;
-        this.pacote = pacote;
-        this.status = status;
+        this(codigo, data, cliente, pacote, status, null, 1);
     }
 
     public Reserva(int codigo, LocalDate data, Cliente cliente,
             PacoteViagem pacote, String status,
             LocalDateTime dataCriacao) {
+
+        this(codigo, data, cliente, pacote, status, dataCriacao, 1);
+    }
+
+    public Reserva(int codigo, LocalDate data, Cliente cliente,
+            PacoteViagem pacote, String status,
+            LocalDateTime dataCriacao, int quantidade) {
 
         this.codigo = codigo;
         this.data = data;
@@ -43,6 +43,7 @@ public class Reserva {
         this.pacote = pacote;
         this.status = status;
         this.dataCriacao = dataCriacao;
+        this.quantidade = quantidade;
     }
 
     public void confirmar() {
@@ -79,5 +80,13 @@ public class Reserva {
 
     public LocalDateTime getDataCriacao() {
         return dataCriacao;
+    }
+
+    public int getQuantidade() {
+        return quantidade;
+    }
+
+    public void setQuantidade(int quantidade) {
+        this.quantidade = quantidade;
     }
 }

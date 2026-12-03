@@ -28,7 +28,14 @@ public class ConsultaReservaServlet extends HttpServlet {
         int codigo;
 
         try {
-            codigo = Integer.parseInt(request.getParameter("codigo"));
+            codigo = Integer.parseInt(
+                request.getParameter("codigo")
+            );
+
+            if (codigo <= 0) {
+                throw new NumberFormatException();
+            }
+
         } catch (NumberFormatException e) {
             response.sendRedirect(
                 request.getContextPath()
@@ -43,6 +50,7 @@ public class ConsultaReservaServlet extends HttpServlet {
             Reserva reserva = dao.consultarReserva(codigo);
 
             if (reserva != null) {
+
                 request.setAttribute("reserva", reserva);
 
                 request.getRequestDispatcher(
@@ -50,6 +58,7 @@ public class ConsultaReservaServlet extends HttpServlet {
                 ).forward(request, response);
 
             } else {
+
                 response.sendRedirect(
                     request.getContextPath()
                     + "/admin/consultar-reserva.html?erro=nao-encontrada"

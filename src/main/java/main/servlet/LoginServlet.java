@@ -63,13 +63,18 @@ public class LoginServlet extends HttpServlet {
 
             HttpSession sessao = request.getSession(true);
 
+            // Proteção contra Session Fixation.
             request.changeSessionId();
+
+            // Remove qualquer autenticação anterior.
+            sessao.removeAttribute("funcionarioLogado");
 
             sessao.setAttribute(
                 "funcionarioLogado",
                 funcionario
             );
 
+            // Sessão expira após 30 minutos de inatividade.
             sessao.setMaxInactiveInterval(30 * 60);
 
             response.sendRedirect(
@@ -78,6 +83,11 @@ public class LoginServlet extends HttpServlet {
             );
 
         } catch (SQLException | GeneralSecurityException e) {
+
+            getServletContext().log(
+                "Erro ao realizar autenticação.",
+                e
+            );
 
             throw new ServletException(
                 "Erro ao realizar autenticação.", e

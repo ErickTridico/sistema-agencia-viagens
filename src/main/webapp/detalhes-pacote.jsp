@@ -2,9 +2,11 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="main.PacoteViagem" %>
 <%@ page import="main.util.HtmlUtil" %>
+<%@ page import="java.time.LocalDate" %>
 
 <%
     PacoteViagem pacote = (PacoteViagem) request.getAttribute("pacote");
+    String dataMinima = LocalDate.now().plusDays(1).toString();
 %>
 
 <!DOCTYPE html>
@@ -25,7 +27,6 @@
 
 <body>
 
-    <!-- Menu de navegação -->
     <nav class="navbar navbar-expand-lg shadow-sm">
         <div class="container">
 
@@ -74,16 +75,20 @@
         </div>
     </nav>
 
-    <main class="container">
+    <main class="container py-4">
 
         <div class="row justify-content-center">
+
             <div class="col-lg-7">
 
-                <h1 class="section-title text-center">Detalhes do pacote</h1>
+                <h1 class="section-title text-center">
+                    Detalhes do pacote
+                </h1>
 
                 <% if (pacote != null) { %>
 
                     <div class="card">
+
                         <div class="card-body p-4">
 
                             <h2 class="h3 fw-bold mb-1">
@@ -100,7 +105,7 @@
                             </p>
 
                             <p class="mb-2">
-                                <strong>Preço:</strong>
+                                <strong>Preço por pessoa:</strong>
                                 R$ <%= String.format("%.2f", pacote.getPreco()) %>
                             </p>
 
@@ -144,6 +149,147 @@
                         </div>
                     </div>
 
+                    <% if (pacote.getVagasDisponiveis() > 0) { %>
+
+                        <div class="card mt-4">
+
+                            <div class="card-body p-4">
+
+                                <h2 class="h4 fw-bold mb-2">
+                                    Faça sua reserva
+                                </h2>
+
+                                <p class="text-muted mb-4">
+                                    Preencha seus dados para solicitar
+                                    a reserva deste pacote.
+                                </p>
+
+                                <form
+                                    action="${pageContext.request.contextPath}/reserva-publica"
+                                    method="post">
+
+                                    <input type="hidden"
+                                           name="idPacote"
+                                           value="<%= pacote.getId() %>">
+
+                                    <div class="mb-3">
+
+                                        <label for="nome" class="form-label">
+                                            Nome completo:
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="nome"
+                                            name="nome"
+                                            maxlength="100"
+                                            required>
+
+                                    </div>
+
+                                    <div class="mb-3">
+
+                                        <label for="email" class="form-label">
+                                            E-mail:
+                                        </label>
+
+                                        <input
+                                            type="email"
+                                            class="form-control"
+                                            id="email"
+                                            name="email"
+                                            maxlength="100"
+                                            required>
+
+                                    </div>
+
+                                    <div class="mb-3">
+
+                                        <label for="cpf" class="form-label">
+                                            CPF:
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="cpf"
+                                            name="cpf"
+                                            maxlength="14"
+                                            placeholder="000.000.000-00"
+                                            required>
+
+                                    </div>
+
+                                    <div class="mb-3">
+
+                                        <label for="telefone" class="form-label">
+                                            Telefone:
+                                        </label>
+
+                                        <input
+                                            type="tel"
+                                            class="form-control"
+                                            id="telefone"
+                                            name="telefone"
+                                            maxlength="20"
+                                            placeholder="(00) 00000-0000"
+                                            required>
+
+                                    </div>
+
+                                    <div class="mb-3">
+
+                                        <label for="data" class="form-label">
+                                            Data da viagem:
+                                        </label>
+
+                                        <input
+                                            type="date"
+                                            class="form-control"
+                                            id="data"
+                                            name="data"
+                                            min="<%= dataMinima %>"
+                                            required>
+
+                                    </div>
+
+                                    <div class="mb-4">
+
+                                        <label for="quantidade" class="form-label">
+                                            Quantidade de passageiros:
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            class="form-control"
+                                            id="quantidade"
+                                            name="quantidade"
+                                            min="1"
+                                            max="<%= pacote.getVagasDisponiveis() %>"
+                                            value="1"
+                                            required>
+
+                                        <small class="text-muted">
+                                            Limite de
+                                            <%= pacote.getVagasDisponiveis() %>
+                                            passageiros para este pacote.
+                                        </small>
+
+                                    </div>
+
+                                    <button type="submit"
+                                            class="btn btn-primary w-100">
+                                        Solicitar reserva
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </div>
+
+                    <% } %>
+
                 <% } else { %>
 
                     <div class="alert alert-warning text-center">
@@ -168,12 +314,11 @@
 
             </div>
         </div>
-
     </main>
 
-    <!-- Rodapé -->
     <footer>
         <div class="container">
+
             <h5 class="fw-bold">Agência de Viagens</h5>
 
             <p class="mb-0">
@@ -183,6 +328,7 @@
             <p class="mt-3 mb-0">
                 &copy; 2026 Agência de Viagens. Todos os direitos reservados.
             </p>
+
         </div>
     </footer>
 

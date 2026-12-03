@@ -1,3 +1,4 @@
+
 package main.servlet;
 
 import java.io.IOException;
@@ -33,20 +34,43 @@ public class FuncionarioServlet extends HttpServlet {
         String matriculaTexto = request.getParameter("matricula");
         String senha = request.getParameter("senha");
 
-        if (nome == null || nome.isBlank()
-                || email == null || email.isBlank()
-                || cargo == null || cargo.isBlank()
-                || matriculaTexto == null || matriculaTexto.isBlank()
+        nome = nome == null ? "" : nome.trim();
+        email = email == null ? "" : email.trim();
+        cargo = cargo == null ? "" : cargo.trim();
+        matriculaTexto = matriculaTexto == null
+                ? "" : matriculaTexto.trim();
+
+        if (nome.isBlank() || email.isBlank()
+                || cargo.isBlank() || matriculaTexto.isBlank()
                 || senha == null || senha.length() < 8) {
 
-            request.setAttribute("sucesso", false);
-            request.setAttribute("mensagem",
-                    "Preencha todos os campos corretamente. A senha deve ter pelo menos 8 caracteres.");
+            exibirResultado(request, response, false,
+                    "Preencha todos os campos corretamente. "
+                    + "A senha deve ter pelo menos 8 caracteres.");
+            return;
+        }
 
-            request.getRequestDispatcher(
-                    "/admin/resultado-cadastro-funcionario.jsp")
-                    .forward(request, response);
+        if (nome.length() > 100 || email.length() > 100) {
 
+            exibirResultado(request, response, false,
+                    "Nome e e-mail devem possuir no máximo 100 caracteres.");
+            return;
+        }
+
+        if (!email.matches(
+                "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+
+            exibirResultado(request, response, false,
+                    "Informe um endereço de e-mail válido.");
+            return;
+        }
+
+        if (!cargo.equals("Gerente")
+                && !cargo.equals("Analista")
+                && !cargo.equals("Atendente")) {
+
+            exibirResultado(request, response, false,
+                    "Selecione um cargo válido.");
             return;
         }
 
@@ -61,14 +85,8 @@ public class FuncionarioServlet extends HttpServlet {
 
         } catch (NumberFormatException e) {
 
-            request.setAttribute("sucesso", false);
-            request.setAttribute("mensagem",
+            exibirResultado(request, response, false,
                     "A matrícula informada é inválida.");
-
-            request.getRequestDispatcher(
-                    "/admin/resultado-cadastro-funcionario.jsp")
-                    .forward(request, response);
-
             return;
         }
 
@@ -83,8 +101,7 @@ public class FuncionarioServlet extends HttpServlet {
             UsuarioDAO dao = new UsuarioDAO();
             dao.cadastrarFuncionario(funcionario, senhaHash);
 
-            request.setAttribute("sucesso", true);
-            request.setAttribute("mensagem",
+            exibirResultado(request, response, true,
                     "O funcionário foi cadastrado com sucesso!");
 
         } catch (SQLException e) {
@@ -92,22 +109,36 @@ public class FuncionarioServlet extends HttpServlet {
             getServletContext().log(
                     "Erro ao cadastrar funcionário.", e);
 
-            request.setAttribute("sucesso", false);
-            request.setAttribute("mensagem",
-                    "Não foi possível cadastrar o funcionário. Verifique se o e-mail ou a matrícula já estão cadastrados.");
+            if (e.getErrorCode() == 1062) {
+                exibirResultado(request, response, false,
+                        "Já existe um funcionário cadastrado com esse e-mail ou matrícula.");
+            } else {
+                exibirResultado(request, response, false,
+                        "Não foi possível cadastrar o funcionário. "
+                        + "Verifique os dados informados.");
+            }
 
         } catch (GeneralSecurityException e) {
 
             getServletContext().log(
                     "Erro ao gerar hash da senha.", e);
 
-            request.setAttribute("sucesso", false);
-            request.setAttribute("mensagem",
+            exibirResultado(request, response, false,
                     "Ocorreu um erro ao proteger a senha. Tente novamente.");
 
         } finally {
             Arrays.fill(senhaCaracteres, '\0');
         }
+    }
+
+    private void exibirResultado(HttpServletRequest request,
+                                 HttpServletResponse response,
+                                 boolean sucesso,
+                                 String mensagem)
+                                 throws ServletException, IOException {
+
+        request.setAttribute("sucesso", sucesso);
+        request.setAttribute("mensagem", mensagem);
 
         request.getRequestDispatcher(
                 "/admin/resultado-cadastro-funcionario.jsp")
