@@ -139,6 +139,18 @@ Apresenta os possíveis estados de uma reserva durante seu ciclo de vida. Inicia
 
 Representa o fluxo de atividades necessário para realizar uma reserva de viagem. O processo começa com a seleção de um pacote e segue pelas etapas de verificação, preenchimento das informações e decisão sobre a disponibilidade. Ao final, a reserva pode ser confirmada ou o processo pode ser encerrado sem a confirmação.
 
+---
+
+## 🎥 Demonstração do Projeto
+
+Para apresentar o funcionamento do **ViaMundo Viagens**, foi produzido um vídeo demonstrativo que explica a interface do site, a integração com o banco de dados MySQL e os principais recursos desenvolvidos para o sistema.
+
+O vídeo permite visualizar na prática a aplicação e compreender melhor como as diferentes partes do projeto se conectam.
+
+**▶️ [Assistir à demonstração do ViaMundo Viagens](https://drive.google.com/file/d/1bJA4fz4YDI2uXLiVicLyro5syTM1iVbK/view)**
+
+---
+
 ## ▶️ Como Executar
 
 Para executar o projeto, é necessário possuir:
